@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Widgets</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --p1: #FFECEE;
+    --p2: #FFE0E6;
+    --p3: #FFD4DE;
+    --p4: #FFC9D6;
+    --p5: #FEBDCE;
+    --p6: #FEB1C6;
+    --screen: #2a0e18;
+    --screen-dark: #180810;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; image-rendering:pixelated; }
+
+  body {
+    background: var(--p1);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    gap: 28px;
+    padding: 24px 32px;
+    font-family: 'Press Start 2P', monospace;
+  }
+
+  .panel {
+    position: relative;
+    padding: 18px 20px;
+    flex: 1;
+    max-width: 340px;
+    min-width: 260px;
+    background: linear-gradient(160deg, #fff6f8 0%, var(--p2) 40%, var(--p3) 100%);
+    border: 3px solid var(--p6);
+    box-shadow:
+      -4px -4px 0 0 var(--p1),
+       4px -4px 0 0 var(--p1),
+      -4px  4px 0 0 var(--p1),
+       4px  4px 0 0 var(--p1),
+      0 4px 18px rgba(254,177,198,0.45),
+      0 1px 4px rgba(255,255,255,0.8),
+      inset 0 2px 0 rgba(255,255,255,0.9),
+      inset 2px 0 0 rgba(255,255,255,0.5),
+      inset -2px -2px 0 rgba(254,177,198,0.5);
+  }
+
+  .panel::before {
+    content:'';
+    position:absolute;
+    top:6px; left:12px; right:12px;
+    height:10px;
+    background:linear-gradient(to bottom, rgba(255,255,255,0.7), transparent);
+    border-radius:2px;
+    pointer-events:none;
+  }
+
+  .panel-title {
+    font-size:7px;
+    color:var(--p6);
+    margin-bottom:12px;
+    letter-spacing:1px;
+    text-shadow:0 1px 0 rgba(255,255,255,0.8);
+  }
+
+  .hearts-row {
+    display:flex;
+    gap:4px;
+    margin-bottom:10px;
+    min-height:26px;
+  }
+
+  .clock-screen, .pomo-screen {
+    background:var(--screen);
+    border:3px solid var(--p6);
+    box-shadow:
+      inset 2px 2px 0 var(--screen-dark),
+      2px 2px 0 rgba(254,177,198,0.6),
+      0 2px 10px rgba(254,177,198,0.3);
+    padding:10px 16px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:5px;
+    width:100%;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .clock-screen::before, .pomo-screen::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:30%;
+    background:linear-gradient(to bottom, rgba(255,220,230,0.08), transparent);
+    pointer-events:none;
+  }
+
+  .pomo-screen { margin-bottom:10px; }
+
+  .clock-date, .clock-ampm {
+    font-size:6px;
+    color:var(--p4);
+    letter-spacing:0.5px;
+  }
+
+  .clock-time, .pomo-time-big {
+    font-size:36px;
+    color:var(--p1);
+    letter-spacing:4px;
+    line-height:1;
+    text-shadow:
+      0 0 8px var(--p5),
+      0 0 20px var(--p6),
+      0 1px 0 rgba(255,255,255,0.3);
+  }
+
+  .pomo-label {
+    font-size:6px;
+    color:var(--p4);
+    letter-spacing:1px;
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .pomo-label .blink { animation:blink 1s steps(1) infinite; }
+
+  /* ── DURATION SELECTOR ── */
+  .duration-row {
+    display:flex;
+    gap:5px;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+  }
+
+  .dur-btn {
+    font-family:'Press Start 2P', monospace;
+    font-size:6px;
+    color:#a03060;
+    background:linear-gradient(to bottom, #fff0f4 0%, var(--p3) 45%, var(--p5) 100%);
+    padding:5px 7px;
+    cursor:pointer;
+    border:3px solid var(--p6);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.85),
+      inset -2px -2px 0 rgba(254,177,198,0.6),
+      2px 2px 0 rgba(254,177,198,0.5);
+    transition:transform 0.05s;
+    clip-path:polygon(3px 0%, calc(100% - 3px) 0%, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0% calc(100% - 3px), 0% 3px);
+  }
+
+  .dur-btn.active {
+    background:linear-gradient(to bottom, var(--p5) 0%, var(--p6) 100%);
+    color:#fff;
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.4),
+      inset -2px -2px 0 rgba(180,80,120,0.5),
+      1px 1px 0 rgba(254,177,198,0.5);
+    transform:translate(1px,1px);
+  }
+
+  .dur-btn:hover:not(.active) {
+    background:linear-gradient(to bottom, #ffffff 0%, var(--p2) 45%, var(--p4) 100%);
+    transform:translate(-1px,-1px);
+  }
+
+  .dur-btn:active { transform:translate(2px,2px); }
+
+  /* ── PROGRESS BAR ── */
+  .px-bar-wrap { display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
+  .px-bar-label { font-size:6px; color:var(--p6); text-shadow:0 1px 0 rgba(255,255,255,0.7); }
+
+  .px-bar-outer {
+    width:100%;
+    height:14px;
+    background:var(--screen);
+    border:3px solid var(--p6);
+    box-shadow:2px 2px 0 rgba(254,177,198,0.5), inset 0 1px 3px var(--screen-dark);
+    position:relative;
+    overflow:hidden;
+  }
+  .px-bar-inner {
+    height:100%;
+    background:linear-gradient(to bottom, var(--p3) 0%, var(--p5) 50%, var(--p6) 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,0.6);
+    transition:width 0.9s linear;
+  }
+  .px-bar-outer::after {
+    content:'';
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(
+      to right,
+      transparent 0, transparent calc(25% - 1px),
+      var(--screen) calc(25% - 1px), var(--screen) 25%
+    );
+    pointer-events:none;
+  }
+
+  /* ── BUTTONS ── */
+  .px-btns { display:flex; gap:8px; flex-wrap:wrap; }
+
+  .px-btn {
+    font-family:'Press Start 2P', monospace;
+    font-size:7px;
+    color:#a03060;
+    background:linear-gradient(to bottom, #fff0f4 0%, var(--p3) 45%, var(--p5) 100%);
+    padding:7px 10px;
+    cursor:pointer;
+    border:3px solid var(--p6);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.85),
+      inset -2px -2px 0 rgba(254,177,198,0.6),
+      3px 3px 0 rgba(254,177,198,0.5);
+    transition:transform 0.05s;
+    clip-path:polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px);
+  }
+  .px-btn:hover  { background:linear-gradient(to bottom, #ffffff 0%, var(--p2) 45%, var(--p4) 100%); transform:translate(-1px,-1px); }
+  .px-btn:active { transform:translate(2px,2px); box-shadow:inset 0 2px 0 rgba(254,177,198,0.4), 1px 1px 0 rgba(254,177,198,0.4); }
+
+  /* ── BREAK MODE ── */
+  .break-mode .pomo-screen { border-color:#90c0b0; box-shadow:inset 2px 2px 0 #0a1e18, 2px 2px 0 rgba(144,192,176,0.5); }
+  .break-mode .pomo-time-big { color:#d8f8ee; text-shadow:0 0 8px #70c0a8, 0 0 20px #50a888; }
+  .break-mode .pomo-label   { color:#90d0b8; }
+  .break-mode .px-bar-inner { background:linear-gradient(to bottom, #c0f0de 0%, #80c8b0 50%, #50a888 100%); }
+
+  @keyframes blink {
+    0%,49%  { opacity:1; }
+    50%,100%{ opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── CLOCK ─── -->
+<div class="panel">
+  <div class="panel-title">♥ CLOCK ♥</div>
+  <div class="hearts-row" id="clockHearts"></div>
+  <div class="clock-screen">
+    <div class="clock-date" id="clockDate">2025.12.15 MON</div>
+    <div class="clock-time" id="clockTime">00:00</div>
+    <div class="clock-ampm" id="clockAmpm">AM</div>
+  </div>
+</div>
+
+<!-- ─── POMODORO ─── -->
+<div class="panel" id="pomoPanel">
+  <div class="panel-title">♥ POMODORO ♥</div>
+  <div class="hearts-row" id="pomoHearts"></div>
+
+  <div class="pomo-screen">
+    <div class="pomo-label">
+      <span class="blink">■</span>
+      <span id="pomoLabel">25M FOCUS</span>
+      <span class="blink">■</span>
+    </div>
+    <div class="pomo-time-big" id="pomoTimeBig">25:00</div>
+  </div>
+
+  <!-- 집중 시간 선택 -->
+  <div class="duration-row" id="durRow">
+    <button class="dur-btn"        onclick="setDuration(10)">10M</button>
+    <button class="dur-btn active" onclick="setDuration(25)">25M</button>
+    <button class="dur-btn"        onclick="setDuration(40)">40M</button>
+    <button class="dur-btn"        onclick="setDuration(50)">50M</button>
+  </div>
+
+  <div class="px-bar-wrap">
+    <div class="px-bar-label" id="pomoBarLabel">SESSION 1 / 6</div>
+    <div class="px-bar-outer">
+      <div class="px-bar-inner" id="pomoBar" style="width:100%"></div>
+    </div>
+  </div>
+
+  <div class="px-btns">
+    <button class="px-btn" onclick="pomoReset()">RESET</button>
+    <button class="px-btn" id="btnToggle" onclick="pomoToggle()">START</button>
+    <button class="px-btn" onclick="pomoSkip()">NEXT&gt;</button>
+  </div>
+</div>
+
+<script>
+/* ── PIXEL HEART ── */
+const HM=[
+  [0,0,2,1,1,2,0,0,0,0,2,1,1,2,0,0],
+  [0,2,1,1,1,1,2,0,0,2,1,1,1,1,2,0],
+  [2,1,3,1,1,1,1,2,2,1,3,1,1,1,1,2],
+  [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+  [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+  [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+  [0,2,1,1,1,1,1,1,1,1,1,1,1,1,2,0],
+  [0,0,2,1,1,1,1,1,1,1,1,1,1,2,0,0],
+  [0,0,0,2,1,1,1,1,1,1,1,1,2,0,0,0],
+  [0,0,0,0,2,1,1,1,1,1,1,2,0,0,0,0],
+  [0,0,0,0,0,2,1,1,1,1,2,0,0,0,0,0],
+  [0,0,0,0,0,0,2,1,1,2,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0],
+];
+
+function drawHeart(canvas, filled, scale=2){
+  canvas.width=16*scale; canvas.height=13*scale;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const C=filled
+    ? ['transparent','#FFC9D6','#d0607a','#fff0f4']
+    : ['transparent','#f0d0d8','#e0a0b0','#f8e8ec'];
+  HM.forEach((row,y)=>row.forEach((v,x)=>{
+    if(!v)return;
+    ctx.fillStyle=C[v];
+    ctx.fillRect(x*scale,y*scale,scale,scale);
+  }));
+  if(filled){
+    ctx.fillStyle='rgba(255,255,255,0.75)';
+    ctx.fillRect(4*scale,2*scale,scale,scale);
+    ctx.fillRect(5*scale,2*scale,scale,scale);
+  }
+}
+
+function makeHearts(container, total, filled, scale=2){
+  container.innerHTML='';
+  for(let i=0;i<total;i++){
+    const c=document.createElement('canvas');
+    drawHeart(c, i<filled, scale);
+    container.appendChild(c);
+  }
+}
+
+/* ── CLOCK ── */
+const DAYS=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+function updateClock(){
+  const n=new Date();
+  const y=n.getFullYear(), mo=String(n.getMonth()+1).padStart(2,'0'), d=String(n.getDate()).padStart(2,'0');
+  let h=n.getHours(); const m=String(n.getMinutes()).padStart(2,'0');
+  const ap=h<12?'AM':'PM'; h=h%12||12;
+  document.getElementById('clockDate').textContent=`${y}.${mo}.${d} ${DAYS[n.getDay()]}`;
+  document.getElementById('clockTime').textContent=`${String(h).padStart(2,'0')}:${m}`;
+  document.getElementById('clockAmpm').textContent=ap;
+  const filled=5-Math.floor((n.getMinutes()/60)*5);
+  makeHearts(document.getElementById('clockHearts'),5,filled,2);
+}
+updateClock();
+setInterval(updateClock,1000);
+
+/* ── POMODORO ── */
+// 선택된 집중 시간 (분)
+let focusMin = 25;
+
+function buildSessions(fMin){
+  const bMin = fMin <= 25 ? 5 : fMin <= 40 ? 10 : 15;
+  return [
+    {label:`${fMin}M FOCUS`, total:fMin*60, mode:'focus'},
+    {label:` ${bMin}M BREAK`, total:bMin*60, mode:'break'},
+    {label:`${fMin}M FOCUS`, total:fMin*60, mode:'focus'},
+    {label:` ${bMin}M BREAK`, total:bMin*60, mode:'break'},
+    {label:`${fMin}M FOCUS`, total:fMin*60, mode:'focus'},
+    {label:'15M BREAK',       total:15*60,   mode:'break'},
+  ];
+}
+
+let SESS = buildSessions(focusMin);
+let si=0, rem=SESS[0].total, running=false, intervalId=null;
+const HEART_COUNT=5;
+
+function filledHearts(){
+  return Math.ceil((rem/SESS[si].total)*HEART_COUNT);
+}
+
+function renderPomo(){
+  const s=SESS[si];
+  document.getElementById('pomoTimeBig').textContent=`${String(Math.floor(rem/60)).padStart(2,'0')}:${String(rem%60).padStart(2,'0')}`;
+  document.getElementById('pomoLabel').textContent=s.label;
+  document.getElementById('pomoBar').style.width=(rem/s.total*100)+'%';
+  document.getElementById('pomoBarLabel').textContent=`SESSION ${si+1} / ${SESS.length}`;
+  document.getElementById('pomoPanel').className=s.mode==='break'?'panel break-mode':'panel';
+  makeHearts(document.getElementById('pomoHearts'),HEART_COUNT,filledHearts(),2);
+}
+
+function setDuration(min){
+  if(running) return; // 실행 중엔 변경 불가
+  focusMin=min;
+  SESS=buildSessions(min);
+  si=0; rem=SESS[0].total;
+  // 버튼 active 표시
+  document.querySelectorAll('.dur-btn').forEach(btn=>{
+    btn.classList.toggle('active', parseInt(btn.textContent)===min);
+  });
+  renderPomo();
+}
+
+function tick(){
+  if(rem>0){
+    rem--;
+    renderPomo();
+  } else {
+    clearInterval(intervalId);
+    intervalId=null;
+    running=false;
+    si=(si+1)%SESS.length;
+    rem=SESS[si].total;
+    document.getElementById('btnToggle').textContent='START';
+    renderPomo();
+  }
+}
+
+function pomoToggle(){
+  if(running){
+    clearInterval(intervalId);
+    intervalId=null;
+    running=false;
+    document.getElementById('btnToggle').textContent='START';
+  } else {
+    running=true;
+    document.getElementById('btnToggle').textContent='PAUSE';
+    intervalId=setInterval(tick,1000);
+  }
+}
+
+function pomoReset(){
+  clearInterval(intervalId);
+  intervalId=null;
+  running=false;
+  rem=SESS[si].total;
+  document.getElementById('btnToggle').textContent='START';
+  renderPomo();
+}
+
+function pomoSkip(){
+  clearInterval(intervalId);
+  intervalId=null;
+  running=false;
+  si=(si+1)%SESS.length;
+  rem=SESS[si].total;
+  document.getElementById('btnToggle').textContent='START';
+  renderPomo();
+}
+
+renderPomo();
+</script>
+</body>
+</html>
